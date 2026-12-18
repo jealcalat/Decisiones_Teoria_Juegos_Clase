@@ -23,10 +23,13 @@ Códigos de salida:
     2  error de uso o de configuración
     3  el repositorio fuente cambió durante la ejecución (posible escritura)
 
+Las diapositivas, los enunciados y los cuadernos se sanean en la copia temporal
+(reglas del manifiesto) y los PDF se compilan desde esa copia, con caché en .cache/.
+
 Solo usa la biblioteca estándar de Python 3.8+. Herramientas externas: quarto,
-pdflatex, gs, pdfcrop y pdftocairo para las presentaciones; pdftotext y pdfinfo
-(opcionales) para revisar el texto y los metadatos de los PDF; git para vigilar el
-repositorio fuente.
+pdflatex, gs, pdfcrop y pdftocairo para las presentaciones y los PDF; pdftotext y
+pdfinfo (opcionales) para revisar el texto y los metadatos de los PDF; git para
+vigilar el repositorio fuente.
 """
 
 from __future__ import annotations
@@ -43,6 +46,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 from html.parser import HTMLParser
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlsplit
@@ -54,7 +58,7 @@ CONFIG_LOCAL = RAIZ / "sync.local.json"
 CACHE = RAIZ / ".cache"
 REVEALJS = RAIZ / "scripts" / "revealjs"
 
-EXT_TEXTO = {".html", ".htm", ".css", ".js", ".mjs", ".svg", ".json", ".txt",
+EXT_TEXTO = {".html", ".htm", ".css", ".js", ".mjs", ".svg", ".json", ".ipynb", ".txt",
              ".md", ".xml", ".map", ".csv", ".yml", ".yaml", ".tex"}
 ARCHIVOS_DE_SISTEMA = {".DS_Store", "Thumbs.db", "desktop.ini"}
 
@@ -232,6 +236,9 @@ class Patron:
                 and not any(fnmatch.fnmatchcase(rel, g) for g in self.excluir))
 
 
+TIPOS = ("revealjs", "copiar", "markdown_html", "latex_pdf", "cuaderno")
+
+
 def cargar_manifiesto(ruta: Path) -> dict:
     try:
         m = json.loads(ruta.read_text(encoding="utf-8"))
@@ -254,13 +261,16 @@ def cargar_manifiesto(ruta: Path) -> dict:
         if "id" not in ent or ent["id"] in ids:
             raise ErrorConfig(f"{ctx}: falta 'id' o está repetido")
         ids.add(ent["id"])
-        if ent.get("tipo") not in ("revealjs", "copiar", "markdown_html"):
+        if ent.get("tipo") not in TIPOS:
             raise ErrorConfig(f"{ctx}: tipo desconocido '{ent.get('tipo')}'")
         ruta_relativa(ent.get("origen"), ctx + " (origen)")
         registrar_destino(ruta_relativa(ent.get("destino"), ctx + " (destino)"), ctx)
         if ent.get("pdf"):
-            ruta_relativa(ent["pdf"].get("origen"), ctx + " (pdf.origen)")
+            if ent["pdf"].get("origen"):
+                ruta_relativa(ent["pdf"]["origen"], ctx + " (pdf.origen)")
             registrar_destino(ruta_relativa(ent["pdf"].get("destino"), ctx + " (pdf.destino)"), ctx)
+        for rel in ent.get("insumos", []):
+            ruta_relativa(rel, ctx + " (insumo)")
     for act in m.get("activos", []) + m.get("activos_locales", []):
         ctx = f"activo {act.get('origen', '?')}"
         ruta_relativa(act.get("origen"), ctx)
@@ -316,8 +326,10 @@ def verificar_existencia(src: Path, m: dict, informe: Informe) -> None:
     for ent in m["entradas"]:
         ctx = f"entrada {ent['id']}" + ("" if publicada(ent) else " (no publicada)")
         comprobar(ent["origen"], ctx)
-        if ent.get("pdf"):
+        if ent.get("pdf", {}).get("origen"):
             comprobar(ent["pdf"]["origen"], ctx + " (pdf)")
+        for rel in ent.get("insumos", []):
+            comprobar(rel, ctx + " (insumo)")
     for rel in m.get("revealjs", {}).get("insumos", []):
         comprobar(rel, "insumo de revealjs")
     for act in m.get("activos", []):
@@ -340,6 +352,8 @@ def herramientas(m: dict, informe: Informe, construir: bool) -> None:
         necesarias += ["quarto", "pdflatex", "gs", "pdfcrop", "pdftocairo"]
     if construir and "markdown_html" in tipos:
         necesarias += ["quarto"]
+    if construir and "latex_pdf" in tipos:
+        necesarias += ["pdflatex"]
     for h in sorted(set(necesarias)):
         if shutil.which(h) is None:
             informe.error(f"falta la herramienta '{h}' en el PATH")
@@ -464,9 +478,12 @@ def construir_revealjs(ent: dict, src: Path, m: dict, tmp: Path, insumos: Path) 
     origen = PurePosixPath(ent["origen"])
     dir_qmd = arbol / Path(*origen.parent.parts)
     dir_qmd.mkdir(parents=True, exist_ok=True)
-    meta, cuerpo = separar_front_matter(leer_fuente(src, ent["origen"], ctx), ctx)
+    original = leer_fuente(src, ent["origen"], ctx)
+    meta, cuerpo = separar_front_matter(original, ctx)
     if "title" not in meta:
         raise ErrorConstruccion(f"{ctx}: el .qmd no tiene título")
+    cuerpo = sanear_diapositiva(cuerpo, ent, m)
+    encabezado = original[:len(original) - len(separar_front_matter(original, ctx)[1])]
     (dir_qmd / f"{nombre}.qmd").write_text(front_matter_revealjs(meta, ent, m) + cuerpo, encoding="utf-8")
     entorno = dict(
         os.environ,
@@ -484,7 +501,140 @@ def construir_revealjs(ent: dict, src: Path, m: dict, tmp: Path, insumos: Path) 
         detalle = [l for l in salida.splitlines() if "DTJ-ERROR" in l or "ERROR" in l or l.startswith("!")]
         raise ErrorConstruccion(f"{ctx}: quarto falló ({r.returncode}): "
                                 + " | ".join(detalle[-6:] or salida.splitlines()[-6:]))
-    return {"ent": ent, "nombre": nombre, "dir_qmd": dir_qmd, "avisos": lineas_aviso(salida)}
+    pdf = None
+    if ent.get("pdf") and not ent["pdf"].get("origen"):
+        pdf = compilar_beamer(ent, sin_ptex(encabezado, ctx) + cuerpo, dir_qmd, m)
+    return {"ent": ent, "nombre": nombre, "dir_qmd": dir_qmd, "pdf": pdf, "avisos": lineas_aviso(salida)}
+
+
+def sin_ptex(encabezado: str, ctx: str) -> str:
+    """Agrega al front matter una cabecera que suprime los metadatos PTEX.* del PDF.
+
+    pdfTeX anota en cada figura PDF incluida su nombre y su ruta relativa (PTEX.FileName),
+    lo que revela la organización de carpetas del origen.
+    """
+    cierre = encabezado.rstrip().rfind("\n---")
+    if not encabezado.startswith("---") or cierre <= 0:
+        raise ErrorConstruccion(f"{ctx}: front matter inesperado")
+    if "include-in-header" in encabezado:
+        raise ErrorConstruccion(f"{ctx}: el front matter ya define include-in-header; revisa sin_ptex()")
+    # Quarto suma esta entrada a la de beamer.yml (el preámbulo del curso se conserva)
+    extra = "\ninclude-in-header:\n  - text: |\n      \\pdfsuppressptexinfo=-1"
+    return encabezado[:cierre] + extra + encabezado[cierre:]
+
+
+def guardar_en_cache(origen: Path, destino: Path) -> None:
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    provisional = destino.with_name(f"{destino.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+    shutil.copyfile(origen, provisional)
+    os.replace(provisional, destino)
+
+
+def clave_cache(*partes: str) -> str:
+    return hashlib.sha256("\0".join(partes).encode("utf-8")).hexdigest()[:24]
+
+
+def entorno_reproducible(epoca: str) -> dict:
+    """Fecha fija para que pdfTeX genere PDF reproducibles (fechas e /ID)."""
+    return dict(os.environ, SOURCE_DATE_EPOCH=epoca, FORCE_SOURCE_DATE="1")
+
+
+def compilar_beamer(ent: dict, texto: str, dir_qmd: Path, m: dict) -> Path:
+    """Compila con beamer la copia saneada de la presentación (o la toma de la caché)."""
+    ctx = f"entrada {ent['id']} (pdf)"
+    nombre = PurePosixPath(ent["origen"]).stem
+    epoca = epoca_fuente(m["_src"], ent["origen"])
+    cache = CACHE / "pdf" / f"{clave_cache('beamer-v3', m['_quarto'], m['_huella_insumos'], epoca, texto)}.pdf"
+    if cache.is_file():
+        return cache
+    (dir_qmd / f"{nombre}.qmd").write_text(texto, encoding="utf-8")
+    r = subprocess.run(["quarto", "render", f"{nombre}.qmd", "--to", "beamer"],
+                       cwd=dir_qmd, env=entorno_reproducible(epoca), capture_output=True, text=True, timeout=1800)
+    pdf = dir_qmd / f"{nombre}.pdf"
+    if r.returncode != 0 or not pdf.is_file():
+        salida = (r.stdout + "\n" + r.stderr).splitlines()
+        detalle = [l for l in salida if "ERROR" in l or l.startswith("!")]
+        raise ErrorConstruccion(f"{ctx}: quarto (beamer) falló ({r.returncode}): "
+                                + " | ".join(detalle[-6:] or salida[-6:]))
+    guardar_en_cache(pdf, cache)
+    return cache
+
+
+def compilar_latex(ent: dict, src: Path, m: dict, tmp: Path) -> Path:
+    """Compila con pdflatex la copia saneada de un documento LaTeX (o la toma de la caché)."""
+    ctx = f"entrada {ent['id']}"
+    reglas = ent.get("saneamiento", {})
+    texto = aplicar_reemplazos(leer_fuente(src, ent["origen"], ctx), reglas.get("reemplazos", []), ctx)
+    verificar_ausencia(texto, reglas.get("verificar_ausente", []), ctx)
+    huellas = [f"{rel}:{sha256(ruta_fuente(src, rel, ctx))}" for rel in sorted(ent.get("insumos", []))]
+    epoca = epoca_fuente(src, ent["origen"])
+    cache = CACHE / "pdf" / f"{clave_cache('latex-v2', m['_pdflatex'], epoca, *huellas, texto)}.pdf"
+    if cache.is_file():
+        return cache
+    arbol = tmp / "latex" / ent["id"]
+    for rel in ent.get("insumos", []):
+        copiar_fuente(src, rel, arbol / rel, ctx + " (insumo)")
+    origen = PurePosixPath(ent["origen"])
+    carpeta = arbol / Path(*origen.parent.parts)
+    carpeta.mkdir(parents=True, exist_ok=True)
+    (carpeta / origen.name).write_text(texto, encoding="utf-8")
+    for _ in range(2):
+        r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "-no-shell-escape",
+                            r"\pdfsuppressptexinfo=-1 \input{" + origen.name + "}"], cwd=carpeta, env=entorno_reproducible(epoca),
+                           capture_output=True, text=True, timeout=600)
+        if r.returncode != 0:
+            errores = [l for l in r.stdout.splitlines() if l.startswith("!") or l.startswith("l.")]
+            raise ErrorConstruccion(f"{ctx}: pdflatex falló: " + " | ".join(errores[-6:]))
+    guardar_en_cache(carpeta / (origen.stem + ".pdf"), cache)  # \input conserva el nombre del .tex
+    return cache
+
+
+def texto_visible(nb: dict) -> str:
+    """Fuentes y salidas de texto de un cuaderno (sin imágenes codificadas en base64)."""
+    partes = []
+    for celda in nb.get("cells", []):
+        partes.append("".join(celda.get("source", [])))
+        for salida in celda.get("outputs", []):
+            partes.append("".join(salida.get("text", [])))
+            for tipo, valor in salida.get("data", {}).items():
+                if tipo.startswith("text/"):
+                    partes.append("".join(valor) if isinstance(valor, list) else str(valor))
+            partes.append("\n".join(salida.get("traceback", [])))
+    return "\n".join(partes)
+
+
+def construir_cuaderno(ent: dict, src: Path, staging: Path) -> None:
+    """Copia saneada de un cuaderno de Jupyter: reemplazos, salidas borradas y metadatos mínimos."""
+    ctx = f"entrada {ent['id']}"
+    reglas = ent.get("saneamiento", {})
+    try:
+        nb = json.loads(leer_fuente(src, ent["origen"], ctx))
+    except json.JSONDecodeError as e:
+        raise ErrorConstruccion(f"{ctx}: el cuaderno no es JSON válido: {e}")
+    pendientes = list(reglas.get("reemplazos", []))
+    usados = set()
+    for celda in nb.get("cells", []):
+        fuente = "".join(celda.get("source", []))
+        cambio = False
+        for k, r in enumerate(pendientes):
+            if r["buscar"] in fuente:
+                fuente = fuente.replace(r["buscar"], r["reemplazar"])
+                usados.add(k)
+                cambio = cambio or r.get("borrar_salida", False)
+        celda["source"] = fuente.splitlines(keepends=True)
+        celda["metadata"] = {k: v for k, v in celda.get("metadata", {}).items() if k == "tags"}
+        if celda.get("cell_type") == "code" and cambio:
+            celda["outputs"] = []
+            celda["execution_count"] = None
+    faltan = [r["buscar"] for k, r in enumerate(pendientes) if k not in usados]
+    if faltan:
+        raise ErrorConstruccion(f"{ctx}: no se encontró el texto a reemplazar: {faltan[0][:140]!r}")
+    nb["metadata"] = {k: v for k, v in nb.get("metadata", {}).items() if k in ("kernelspec", "language_info")}
+    texto = json.dumps(nb, ensure_ascii=False, indent=1) + "\n"
+    verificar_ausencia(texto_visible(nb), reglas.get("verificar_ausente", []), ctx)
+    salida = dentro_de(staging, ruta_relativa(ent["destino"], ctx), ctx)
+    salida.parent.mkdir(parents=True, exist_ok=True)
+    salida.write_text(texto, encoding="utf-8")
 
 
 def integrar_revealjs(res: dict, staging: Path, m: dict, src: Path, informe: Informe) -> None:
@@ -518,11 +668,131 @@ def integrar_revealjs(res: dict, staging: Path, m: dict, src: Path, informe: Inf
         d.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(f, d)
     if ent.get("pdf"):
-        copiar_fuente(src, ent["pdf"]["origen"],
-                      dentro_de(staging, ruta_relativa(ent["pdf"]["destino"], ent["id"]), ent["id"]),
-                      f"entrada {ent['id']} (pdf)")
+        destino_pdf = dentro_de(staging, ruta_relativa(ent["pdf"]["destino"], ent["id"]), ent["id"])
+        if ent["pdf"].get("origen"):
+            copiar_fuente(src, ent["pdf"]["origen"], destino_pdf, f"entrada {ent['id']} (pdf)")
+        else:
+            destino_pdf.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(res["pdf"], destino_pdf)
     for a in res["avisos"]:
         informe.aviso(f"{ent['id']}: {a}")
+
+
+# ---------------------------------------------------------------------------
+# Saneamiento (siempre sobre copias temporales, nunca sobre el origen)
+# ---------------------------------------------------------------------------
+
+def aplicar_reemplazos(texto: str, reemplazos: list, ctx: str) -> str:
+    """Reemplazos literales (o regex con "regex": true); cada uno debe aplicarse al menos una vez."""
+    for r in reemplazos:
+        if r.get("regex"):
+            texto, n = re.subn(r["buscar"], lambda _m, s=r["reemplazar"]: s, texto)
+        else:
+            n = texto.count(r["buscar"])
+            texto = texto.replace(r["buscar"], r["reemplazar"])
+        if n == 0:
+            raise ErrorConstruccion(f"{ctx}: no se encontró el texto a reemplazar: {r['buscar'][:140]!r}")
+    return texto
+
+
+def verificar_ausencia(texto: str, patrones: list, ctx: str) -> None:
+    for patron in patrones:
+        mt = re.search(patron, texto)
+        if mt:
+            frag = texto[max(0, mt.start() - 60): mt.end() + 60].replace("\n", " ")
+            raise ErrorConstruccion(f"{ctx}: tras el saneamiento persiste el patrón {patron!r}: «{frag.strip()}»")
+
+
+def cierre_de_llave(texto: str, i: int) -> int:
+    """Índice de la llave que cierra el grupo que empieza en texto[i] (justo después de '{')."""
+    nivel = 1
+    while i < len(texto):
+        c = texto[i]
+        if c == "\\":
+            i += 2
+            continue
+        if c == "{":
+            nivel += 1
+        elif c == "}":
+            nivel -= 1
+            if nivel == 0:
+                return i
+        i += 1
+    return -1
+
+
+def podar_notas_al_pie(texto: str, regla: dict) -> str:
+    """En cada \\nota{...} que empieza con regla['prefijo'] quita las remisiones a material no público.
+
+    La nota se divide en segmentos separados por ' · '. El segmento que empieza con el prefijo
+    (p. ej. «Notas de la Unidad 2, sec. 2.5») se elimina, salvo la oración que lo siga; también
+    se eliminan los segmentos que cumplen regla['quitar_segmentos']. Si no queda nada, se quita
+    la nota completa.
+    """
+    prefijo, quitar = regla["prefijo"], re.compile(regla.get("quitar_segmentos", r"(?!)"))
+    salida, pos = [], 0
+    for mt in re.finditer(r"\\nota\{", texto):
+        if mt.start() < pos:
+            continue
+        ini = mt.end()
+        fin = cierre_de_llave(texto, ini)
+        if fin < 0:
+            break
+        contenido = texto[ini:fin]
+        if not contenido.startswith(prefijo):
+            continue
+        quedan = []
+        for seg in contenido.split(" · "):
+            if seg.startswith(prefijo):
+                oracion = re.search(r"\.\s+(?=[A-ZÁÉÍÓÚÑ¿])", seg)
+                if oracion:
+                    quedan.append(seg[oracion.end():])
+            elif not quitar.search(seg):
+                quedan.append(seg)
+        nuevo = " · ".join(s.strip() for s in quedan if s.strip())
+        if nuevo and not nuevo.endswith((".", "?", "!")):
+            nuevo += "."
+        salida.append(texto[pos:mt.start()])
+        if nuevo:
+            salida.append("\\nota{" + nuevo + "}")
+        pos = fin + 1
+    salida.append(texto[pos:])
+    return "".join(salida)
+
+
+def url_cuaderno(ent: dict, m: dict) -> str:
+    """Vista del cuaderno publicado en GitHub (renderiza el .ipynb y permite descargarlo)."""
+    sitio = m.get("sitio", {})
+    return f"https://github.com/{sitio['repositorio']}/blob/{sitio.get('rama', 'main')}/docs/{ent['destino']}"
+
+
+def enlazar_cuadernos(texto: str, m: dict) -> str:
+    """Convierte las menciones a cuadernos publicados en enlaces a su vista en GitHub."""
+    for ent in m["entradas"]:
+        if ent["tipo"] != "cuaderno" or not publicada(ent):
+            continue
+        nombre = PurePosixPath(ent["destino"]).stem
+        url = url_cuaderno(ent, m)
+        tex = nombre.replace("_", "\\_")
+        enlace_tex = "\\href{" + url + "}{\\texttt{" + tex + ".ipynb}}"
+        texto = re.sub(r"\\texttt\{(?:Unidad\\_\d+/)?" + re.escape(tex) + r"\.ipynb\}",
+                       lambda _m: enlace_tex, texto)
+        texto = re.sub(r"(?<!\[)`" + re.escape(nombre) + r"\.ipynb`(?!\])",
+                       lambda _m: f"[`{nombre}.ipynb`]({url})", texto)
+    return texto
+
+
+def sanear_diapositiva(cuerpo: str, ent: dict, m: dict) -> str:
+    """Quita de una presentación las remisiones a material que no se publica."""
+    ctx = f"entrada {ent['id']}"
+    reglas = m.get("revealjs", {}).get("saneamiento", {})
+    if reglas.get("notas_al_pie"):
+        cuerpo = podar_notas_al_pie(cuerpo, reglas["notas_al_pie"])
+    propios = [r for r in reglas.get("reemplazos", []) if r.get("entrada") == ent["id"]]
+    cuerpo = aplicar_reemplazos(cuerpo, propios, ctx)
+    cuerpo = enlazar_cuadernos(cuerpo, m)
+    verificar_ausencia(cuerpo, reglas.get("verificar_ausente", []), ctx)
+    return cuerpo
 
 
 def sanear_markdown(texto: str, reglas: dict, ctx: str) -> str:
@@ -540,13 +810,8 @@ def sanear_markdown(texto: str, reglas: dict, ctx: str) -> str:
             quitando = False
             salida.append(linea)
         texto = "\n".join(salida) + "\n"
-    for r in reglas.get("reemplazos", []):
-        if r["buscar"] not in texto:
-            raise ErrorConstruccion(f"{ctx}: no se encontró el texto a reemplazar: {r['buscar']!r}")
-        texto = texto.replace(r["buscar"], r["reemplazar"])
-    for patron in reglas.get("verificar_ausente", []):
-        if re.search(patron, texto):
-            raise ErrorConstruccion(f"{ctx}: tras el saneamiento persiste el patrón {patron!r}")
+    texto = aplicar_reemplazos(texto, reglas.get("reemplazos", []), ctx)
+    verificar_ausencia(texto, reglas.get("verificar_ausente", []), ctx)
     return texto
 
 
@@ -603,13 +868,24 @@ def generar_indice(m: dict, src: Path) -> str:
                 f'<span class="tit"><strong>{e(meta["title"])}</strong>'
                 + (f'<br><span class="sub">{e(sub)}</span>' if sub else "")
                 + f'</span><span class="enl">{" · ".join(enlaces)}</span></li>')
+        for ent in m["entradas"]:
+            if ent["tipo"] != "cuaderno" or ent.get("unidad") != u["numero"] or not publicada(ent):
+                continue
+            colab = url_cuaderno(ent, m).replace("https://github.com/", "https://colab.research.google.com/github/", 1)
+            enlaces = [f'<a href="{e(url_cuaderno(ent, m))}">Ver</a>', f'<a href="{e(colab)}">Colab</a>',
+                       f'<a href="{e(ent["destino"])}" download>Descargar</a>']
+            filas.append(
+                f'      <li><span class="num">Cuaderno</span>'
+                f'<span class="tit"><strong>{e(ent.get("titulo", ent["id"]))}</strong>'
+                + (f'<br><span class="sub">{e(ent["descripcion"])}</span>' if ent.get("descripcion") else "")
+                + f'</span><span class="enl">{" · ".join(enlaces)}</span></li>')
         if filas:
             secciones.append(
                 f'    <section>\n      <h2>Unidad {u["numero"]}. {e(u["titulo"])}</h2>\n'
                 f'      <ul class="clases">\n' + "\n".join(filas) + "\n      </ul>\n    </section>")
     evaluaciones = []
     for ent in m["entradas"]:
-        if ent["tipo"] == "revealjs" or not publicada(ent):
+        if ent["tipo"] in ("revealjs", "cuaderno") or not publicada(ent):
             continue
         formato = "HTML" if ent["destino"].endswith(".html") else "PDF"
         evaluaciones.append(
@@ -661,6 +937,8 @@ def generar_indice(m: dict, src: Path) -> str:
   <footer>
     <p>En las diapositivas: <kbd>&rarr;</kbd>/<kbd>&larr;</kbd> para avanzar o regresar, <kbd>F</kbd> pantalla
     completa, <kbd>O</kbd> vista general, <kbd>Esc</kbd> salir, <kbd>?</kbd> ayuda.</p>
+    <p>Los cuadernos de Jupyter (Python) se pueden ver en GitHub, abrir en Google Colab o descargar para
+    ejecutarlos en su computadora; si no encuentran sus datos, los simulan.</p>
     <p>{e(sitio.get("autor", ""))} · {e(sitio.get("pie", ""))}</p>
   </footer>
 </body>
@@ -668,9 +946,31 @@ def generar_indice(m: dict, src: Path) -> str:
 """
 
 
+def version_de(herramienta: str) -> str:
+    if shutil.which(herramienta) is None:
+        return "ausente"
+    r = subprocess.run([herramienta, "--version"], capture_output=True, text=True)
+    return (r.stdout.strip().splitlines() or ["?"])[0]
+
+
+def epoca_fuente(src: Path, rel: str) -> str:
+    """Fecha del último commit que tocó `rel` en el origen (lectura de git); fija las fechas del PDF."""
+    if es_repo_git(src):
+        try:
+            valor = git(src, "log", "-1", "--format=%ct", "--", rel).strip()
+            if valor.isdigit():
+                return valor
+        except OSError:
+            pass
+    return "0"
+
+
 def construir(src: Path, m: dict, staging: Path, tmp: Path, solo: set[str] | None,
               trabajos: int, informe: Informe) -> None:
     entradas = [e for e in m["entradas"] if publicada(e) and (solo is None or e["id"] in solo)]
+    m["_src"] = src
+    m["_quarto"] = version_de("quarto")
+    m["_pdflatex"] = version_de("pdflatex")
     omitidas = [e["id"] for e in m["entradas"] if not publicada(e)]
     if omitidas:
         print(f"  entradas declaradas pero no publicadas: {', '.join(omitidas)}")
@@ -686,7 +986,7 @@ def construir(src: Path, m: dict, staging: Path, tmp: Path, solo: set[str] | Non
         shutil.copyfile(o, d)
     print(f"  {len(m.get('activos', [])) + len(m.get('activos_locales', []))} activos")
 
-    titulo("Copias directas y páginas Markdown")
+    titulo("Copias, páginas, enunciados y cuadernos")
     for ent in entradas:
         ctx = f"entrada {ent['id']}"
         try:
@@ -697,6 +997,15 @@ def construir(src: Path, m: dict, staging: Path, tmp: Path, solo: set[str] | Non
                 for a in construir_markdown_html(ent, src, m, tmp, staging):
                     informe.aviso(f"{ent['id']}: {a}")
                 print(f"  {ent['id']}: {ent['destino']} (saneado)")
+            elif ent["tipo"] == "latex_pdf":
+                pdf = compilar_latex(ent, src, m, tmp)
+                d = dentro_de(staging, ruta_relativa(ent["destino"], ctx), ctx)
+                d.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(pdf, d)
+                print(f"  {ent['id']}: {ent['destino']} (compilado desde la copia saneada)")
+            elif ent["tipo"] == "cuaderno":
+                construir_cuaderno(ent, src, staging)
+                print(f"  {ent['id']}: {ent['destino']} (saneado)")
         except (ErrorConstruccion, ErrorConfig, OSError) as e:
             informe.error(str(e))
 
@@ -706,6 +1015,8 @@ def construir(src: Path, m: dict, staging: Path, tmp: Path, solo: set[str] | Non
         insumos = tmp / "insumos"
         for rel in m["revealjs"]["insumos"]:
             copiar_fuente(src, rel, insumos / rel, "insumo de revealjs")
+        m["_huella_insumos"] = clave_cache(*[f"{rel}:{sha256(insumos / rel)}"
+                                            for rel in sorted(m["revealjs"]["insumos"])])
         resultados = []
         with cf.ThreadPoolExecutor(max_workers=trabajos) as ex:
             futuros = {ex.submit(construir_revealjs, e, src, m, tmp, insumos): e for e in presentaciones}
@@ -841,20 +1152,41 @@ RX_CSS_URL = re.compile(r"""url\(\s*(['"]?)([^'")]+)\1\s*\)|@import\s+(['"])([^'
 RX_MATHJAX = re.compile(r"""mathjax:\s*['"]([^'"]+)['"]""")
 
 
-def verificar_enlaces(vista: list[Path], informe: Informe, etiqueta: str) -> None:
+def prefijos_propios(m: dict) -> list[str]:
+    """URL absolutas que apuntan a archivos de docs/ (el sitio, su vista en GitHub y en Colab)."""
+    s = m.get("sitio", {})
+    pref = []
+    if s.get("url"):
+        pref.append(s["url"].rstrip("/") + "/")
+    if s.get("repositorio"):
+        r, rama = s["repositorio"], s.get("rama", "main")
+        pref += [f"https://github.com/{r}/blob/{rama}/docs/",
+                 f"https://colab.research.google.com/github/{r}/blob/{rama}/docs/"]
+    return pref
+
+
+def verificar_enlaces(vista: list[Path], informe: Informe, etiqueta: str, propios: list[str] = ()) -> None:
     titulo(f"Enlaces y activos ({etiqueta})")
     archivos = archivos_vista(vista)
-    revisados = externos = rotos = 0
+    revisados = externos = rotos = absolutos_propios = 0
 
     def existe(rel: str) -> bool:
         # Un enlace a una carpeta es válido si la carpeta tiene index.html.
         return rel in archivos or (rel.rstrip("/") + "/index.html") in archivos
 
     def comprobar(origen_rel: str, donde: str, url: str) -> None:
-        nonlocal revisados, externos, rotos
+        nonlocal revisados, externos, rotos, absolutos_propios
         url = url.strip()
         if not url or url.startswith("#"):
             return
+        for pref in propios:
+            if url.startswith(pref):
+                absolutos_propios += 1
+                rel = unquote(urlsplit(url[len(pref):]).path).lstrip("/") or "index.html"
+                if not existe(rel):
+                    rotos += 1
+                    informe.error(f"{origen_rel}: {donde} = '{url}' apunta a '{rel}', que no existe en docs/")
+                return
         partes = urlsplit(url)
         if partes.scheme or url.startswith("//"):
             externos += 1
@@ -893,7 +1225,8 @@ def verificar_enlaces(vista: list[Path], informe: Informe, etiqueta: str) -> Non
                 url = mt.group(2) or mt.group(4)
                 if not url.startswith("data:"):
                     comprobar(rel, "url() de CSS", url)
-    print(f"  {revisados} enlaces relativos revisados, {externos} externos (no se revisan), {rotos} rotos")
+    print(f"  {revisados} enlaces relativos y {absolutos_propios} absolutos al propio sitio revisados, "
+          f"{externos} externos (no se revisan), {rotos} rotos")
 
 
 # ---------------------------------------------------------------------------
@@ -1046,7 +1379,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.solo_verificar:
         escanear_filtraciones([DOCS], patrones, informe, "docs/")
-        verificar_enlaces([DOCS], informe, "docs/")
+        verificar_enlaces([DOCS], informe, "docs/", prefijos_propios(m))
         verificar_estructura([DOCS], m, informe, "docs/")
     else:
         with tempfile.TemporaryDirectory(prefix="dtj-sync-") as t:
@@ -1069,7 +1402,7 @@ def main(argv: list[str] | None = None) -> int:
 
             vista = [staging] + ([DOCS] if solo else [])
             escanear_filtraciones([staging], patrones, informe, "preparado")
-            verificar_enlaces(vista, informe, "preparado")
+            verificar_enlaces(vista, informe, "preparado", prefijos_propios(m))
             verificar_estructura(vista, m, informe, "preparado")
             if informe.errores:
                 print("\nHay errores: no se modificó docs/.", file=sys.stderr)
@@ -1080,7 +1413,7 @@ def main(argv: list[str] | None = None) -> int:
 
         if not args.dry_run:
             escanear_filtraciones([DOCS], patrones, informe, "docs/ final")
-            verificar_enlaces([DOCS], informe, "docs/ final")
+            verificar_enlaces([DOCS], informe, "docs/ final", prefijos_propios(m))
             verificar_estructura([DOCS], m, informe, "docs/ final")
 
     difs = diferencias_estado(antes, estado_fuente(src))

@@ -7,6 +7,8 @@ Recursos para estudiantes del curso *Decisiones y Teoría de Juegos* (Ingenierí
 El sitio contiene:
 
 - las diapositivas de cada clase, para verlas en el navegador (Reveal.js) o descargarlas en PDF;
+- un cuaderno de Jupyter por unidad, que reproduce las cifras y figuras de sus clases (se puede ver
+  en GitHub, abrir en Google Colab o descargar);
 - los enunciados de las tareas, en PDF;
 - la evaluación diagnóstica de repaso.
 
@@ -14,6 +16,7 @@ El sitio contiene:
 
 ```
 docs/       sitio publicado con GitHub Pages (rama main, carpeta /docs)
+  cuadernos/         cuadernos de Jupyter
 scripts/    herramientas de mantenimiento; no se publican
   sync_recursos.py   sincroniza y verifica los recursos
   manifest.json      lista blanca: qué se publica y a qué ruta de docs/ va
@@ -26,8 +29,17 @@ scripts/    herramientas de mantenimiento; no se publican
 lectura**. Construye en un directorio temporal solo lo que declara `scripts/manifest.json` y copia
 a `docs/` los archivos nuevos o modificados. No hace `git add`, `git commit` ni `git push`.
 
+Antes de publicar, el script sanea una copia temporal de cada recurso según las reglas del
+manifiesto (`saneamiento`): quita las remisiones a material que no se publica, enlaza los
+cuadernos y, en los cuadernos, deja solo los metadatos necesarios y borra las salidas de las
+celdas modificadas. Los PDF de las diapositivas y de las tareas se compilan desde esa copia
+saneada; se guardan en `.cache/` (no versionada) para no recompilar lo que no cambió. Si un texto
+que el manifiesto manda reemplazar ya no existe en el origen, el script se detiene con un error:
+hay que revisar la regla.
+
 Requisitos: Python 3.8 o posterior (solo biblioteca estándar), Quarto, TeX Live (`pdflatex`,
-`pdfcrop`), Ghostscript y Poppler (`pdftocairo`; `pdftotext` y `pdfinfo` para revisar los PDF).
+`pdfcrop` y los paquetes de beamer), Ghostscript y Poppler (`pdftocairo`; `pdftotext` y `pdfinfo`
+para revisar los PDF).
 
 La ruta del repositorio fuente se pasa con `--source` o se guarda en un archivo local
 `sync.local.json`, que no se versiona:
@@ -64,7 +76,8 @@ En cada ejecución el script verifica que:
 3. ningún archivo de `docs/` contiene patrones prohibidos (marcadores de solución, rúbricas,
    bloques ocultos, rutas locales o referencias al repositorio fuente);
 4. todos los `href` y `src` relativos del índice y de las presentaciones apuntan a archivos que
-   existen dentro de `docs/`.
+   existen dentro de `docs/`, igual que los enlaces absolutos al propio sitio (su URL y la vista
+   de los cuadernos en GitHub y en Colab).
 
 Termina con un resumen de archivos nuevos, actualizados, sin cambios y huérfanos, y con las
 advertencias y los errores. El código de salida es distinto de 0 si algo falla.
