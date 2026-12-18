@@ -1,0 +1,21 @@
+# Configuración local (contiene rutas de esta máquina): no se versiona
+sync.local.json
+*.local.json
+
+# Caché de compilación y temporales
+.cache/
+*.tmp
+*.log
+*.aux
+.quarto/
+__pycache__/
+*.py[cod]
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+*.swp
+.vscode/
+.idea/

@@ -1,0 +1,26 @@
+% Plantilla para compilar un bloque de LaTeX de una diapositiva como imagen.
+% Reproduce la clase y el preámbulo de las diapositivas beamer (16:9, 11 pt),
+% sin fondo ni pie, para recortar el resultado y convertirlo a SVG.
+% El filtro latex_a_html.lua sustituye las dos marcas de abajo.
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+\documentclass[11pt,aspectratio=169,spanish,t]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{textcomp}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{longtable,booktabs,array,calc}
+\usepackage[bidi=default,shorthands=off]{babel}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\input{%%PREAMBULO%%}
+% Sin pie, sin encabezado y con fondo transparente: solo queda el dibujo.
+\setbeamertemplate{footline}{}
+\setbeamertemplate{headline}{}
+\setbeamercolor{background canvas}{bg=}
+% Página alta para que ningún bloque se corte antes del recorte.
+\geometry{paperheight=300mm}
+\begin{document}
+\begin{frame}[plain]
+%%CUERPO%%
+\end{frame}
+\end{document}

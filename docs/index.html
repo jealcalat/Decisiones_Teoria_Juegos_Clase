@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Decisiones y Teoría de Juegos · Materiales de clase</title>
+  <link rel="stylesheet" href="libs/fuentes/fira.css">
+  <style>
+    :root { --azul: #00467F; --frambuesa: #E30A5C; --gris: #5f6368; }
+    body { font-family: "Fira Sans", "Helvetica Neue", Arial, sans-serif; color: #1f1f1f;
+           max-width: 60rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; line-height: 1.45; }
+    header h1 { color: var(--azul); margin: 0 0 .2rem; font-size: 2rem; }
+    header h1::after { content: ""; display: block; width: 3.2rem; height: 4px;
+                        background: var(--frambuesa); margin-top: .5rem; }
+    header p { margin: .4rem 0; color: var(--gris); }
+    h2 { color: var(--azul); font-size: 1.2rem; margin: 2rem 0 .6rem;
+          border-bottom: 1px solid #dbe5ed; padding-bottom: .3rem; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    ul.clases li { display: grid; grid-template-columns: 5.2rem 1fr auto; gap: .75rem;
+                    padding: .45rem 0; border-bottom: 1px solid #f0f0f0; align-items: baseline; }
+    ul.evals li { padding: .35rem 0; }
+    .num { color: var(--gris); font-size: .9rem; }
+    .sub { color: var(--gris); font-size: .9rem; }
+    .enl { white-space: nowrap; }
+    a { color: var(--azul); }
+    a:hover { color: var(--frambuesa); }
+    footer { margin-top: 2.5rem; color: var(--gris); font-size: .85rem; }
+    kbd { border: 1px solid #ccc; border-radius: 3px; padding: 0 .3em; font-size: .85em; }
+    @media (max-width: 40rem) { ul.clases li { grid-template-columns: 1fr; gap: .1rem; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Decisiones y Teoría de Juegos</h1>
+    <p>Ingeniería Financiera · ITESO, Universidad Jesuita de Guadalajara</p>
+    <p>Diapositivas de cada clase (para ver en el navegador o descargar en PDF) y enunciados de las tareas.</p>
+  </header>
+  <main>
+    <section>
+      <h2>Unidad 1. Decisiones y juegos estáticos con información completa</h2>
+      <ul class="clases">
+      <li><span class="num">Clase 1</span><span class="tit"><strong>Presentación del curso</strong><br><span class="sub">¿Por qué no frenan los laboratorios de IA?</span></span><span class="enl"><a href="diapositivas/u1-c01-presentacion.html">Diapositivas</a> · <a href="diapositivas/pdf/u1-c01-presentacion.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 2</span><span class="tit"><strong>Elección racional y utilidad</strong><br><span class="sub">¿Qué quiere decir «elegir lo mejor»?</span></span><span class="enl"><a href="diapositivas/u1-c02-eleccion-racional.html">Diapositivas</a> · <a href="diapositivas/pdf/u1-c02-eleccion-racional.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 3</span><span class="tit"><strong>Incertidumbre y actitud hacia el riesgo</strong><br><span class="sub">¿Cuánto pagarían por evitar un riesgo?</span></span><span class="enl"><a href="diapositivas/u1-c03-incertidumbre-riesgo.html">Diapositivas</a> · <a href="diapositivas/pdf/u1-c03-incertidumbre-riesgo.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 4</span><span class="tit"><strong>Precios dinámicos en un hotel</strong><br><span class="sub">De los datos a las creencias y a la decisión</span></span><span class="enl"><a href="diapositivas/u1-c04-precios-hotel.html">Diapositivas</a> · <a href="diapositivas/pdf/u1-c04-precios-hotel.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 5</span><span class="tit"><strong>Juegos en forma normal y dominancia</strong><br><span class="sub">La carrera de la IA, completa</span></span><span class="enl"><a href="diapositivas/u1-c05-forma-normal-dominancia.html">Diapositivas</a> · <a href="diapositivas/pdf/u1-c05-forma-normal-dominancia.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 6</span><span class="tit"><strong>Eliminación iterativa y mejor respuesta</strong><br><span class="sub">¿Qué tan lejos llega la racionalidad?</span></span><span class="enl"><a href="diapositivas/u1-c06-eieed-mejor-respuesta.html">Diapositivas</a> · <a href="diapositivas/pdf/u1-c06-eieed-mejor-respuesta.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 7</span><span class="tit"><strong>Equilibrio de Nash</strong><br><span class="sub">Creencias correctas, respuestas óptimas</span></span><span class="enl"><a href="diapositivas/u1-c07-equilibrio-nash.html">Diapositivas</a> · <a href="diapositivas/pdf/u1-c07-equilibrio-nash.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 8</span><span class="tit"><strong>Aplicaciones clásicas: Cournot y Bertrand</strong><br><span class="sub">¿Cuántas empresas hacen falta para competir?</span></span><span class="enl"><a href="diapositivas/u1-c08-cournot-bertrand.html">Diapositivas</a> · <a href="diapositivas/pdf/u1-c08-cournot-bertrand.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 9</span><span class="tit"><strong>Externalidades: comunes, carreras y roomies</strong><br><span class="sub">Cuando lo que hago te cuesta a ti</span></span><span class="enl"><a href="diapositivas/u1-c09-comunes-tullock.html">Diapositivas</a> · <a href="diapositivas/pdf/u1-c09-comunes-tullock.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 10</span><span class="tit"><strong>Estrategias mixtas</strong><br><span class="sub">Ser impredecible también es racional</span></span><span class="enl"><a href="diapositivas/u1-c10-estrategias-mixtas.html">Diapositivas</a> · <a href="diapositivas/pdf/u1-c10-estrategias-mixtas.pdf">PDF</a></span></li>
+      </ul>
+    </section>
+    <section>
+      <h2>Unidad 2. Juegos dinámicos con información completa</h2>
+      <ul class="clases">
+      <li><span class="num">Clase 1</span><span class="tit"><strong>Juegos en forma extensiva</strong><br><span class="sub">¿Quién mueve primero y qué sabe al mover?</span></span><span class="enl"><a href="diapositivas/u2-c01-forma-extensiva.html">Diapositivas</a> · <a href="diapositivas/pdf/u2-c01-forma-extensiva.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 2</span><span class="tit"><strong>Inducción hacia atrás y perfección en subjuegos</strong><br><span class="sub">Amenazas que nadie cumpliría</span></span><span class="enl"><a href="diapositivas/u2-c02-induccion-enps.html">Diapositivas</a> · <a href="diapositivas/pdf/u2-c02-induccion-enps.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 3</span><span class="tit"><strong>Aplicaciones del ENPS: compromiso y coordinación</strong><br><span class="sub">¿Conviene mover primero?</span></span><span class="enl"><a href="diapositivas/u2-c03-stackelberg-aplicaciones.html">Diapositivas</a> · <a href="diapositivas/pdf/u2-c03-stackelberg-aplicaciones.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 4</span><span class="tit"><strong>Situación de aprendizaje 2a: pánico bancario</strong><br><span class="sub">¿Por qué puede quebrar un banco sano?</span></span><span class="enl"><a href="diapositivas/u2-c04-panico-bancario.html">Diapositivas</a> · <a href="diapositivas/pdf/u2-c04-panico-bancario.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 5</span><span class="tit"><strong>Credibilidad en la práctica</strong><br><span class="sub">Amenazas, opciones externas y disuasión</span></span><span class="enl"><a href="diapositivas/u2-c05-credibilidad.html">Diapositivas</a> · <a href="diapositivas/pdf/u2-c05-credibilidad.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 6</span><span class="tit"><strong>Juegos en varias etapas y juegos repetidos</strong><br><span class="sub">Cuando el futuro disciplina el presente</span></span><span class="enl"><a href="diapositivas/u2-c06-juegos-repetidos.html">Diapositivas</a> · <a href="diapositivas/pdf/u2-c06-juegos-repetidos.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 7</span><span class="tit"><strong>Situación de aprendizaje 2b: Henry Ford y el aprendizaje por refuerzo</strong><br><span class="sub">¿Por qué pagar más de lo necesario?</span></span><span class="enl"><a href="diapositivas/u2-c07-ford-aprendizaje.html">Diapositivas</a> · <a href="diapositivas/pdf/u2-c07-ford-aprendizaje.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 8</span><span class="tit"><strong>Colusión tácita</strong><br><span class="sub">Cárteles sin contrato</span></span><span class="enl"><a href="diapositivas/u2-c08-colusion-tacita.html">Diapositivas</a> · <a href="diapositivas/pdf/u2-c08-colusion-tacita.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 9</span><span class="tit"><strong>Negociación secuencial</strong><br><span class="sub">La paciencia es poder</span></span><span class="enl"><a href="diapositivas/u2-c09-negociacion.html">Diapositivas</a> · <a href="diapositivas/pdf/u2-c09-negociacion.pdf">PDF</a></span></li>
+      </ul>
+    </section>
+    <section>
+      <h2>Unidad 3. Juegos estáticos con información incompleta</h2>
+      <ul class="clases">
+      <li><span class="num">Clase 1</span><span class="tit"><strong>Juegos bayesianos</strong><br><span class="sub">¿Qué hacer cuando no sabemos qué quiere el otro?</span></span><span class="enl"><a href="diapositivas/u3-c01-juegos-bayesianos.html">Diapositivas</a> · <a href="diapositivas/pdf/u3-c01-juegos-bayesianos.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 2</span><span class="tit"><strong>Equilibrio bayesiano de Nash: ejemplos</strong><br><span class="sub">Reglas de umbral y costos privados</span></span><span class="enl"><a href="diapositivas/u3-c02-ejemplos-enb.html">Diapositivas</a> · <a href="diapositivas/pdf/u3-c02-ejemplos-enb.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 3</span><span class="tit"><strong>Purificación y selección adversa</strong><br><span class="sub">Cuando el otro sabe más que tú</span></span><span class="enl"><a href="diapositivas/u3-c03-purificacion-seleccion-adversa.html">Diapositivas</a> · <a href="diapositivas/pdf/u3-c03-purificacion-seleccion-adversa.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 4</span><span class="tit"><strong>Subastas</strong><br><span class="sub">¿Cuánto pujar cuando nadie revela lo que vale para sí?</span></span><span class="enl"><a href="diapositivas/u3-c04-subastas.html">Diapositivas</a> · <a href="diapositivas/pdf/u3-c04-subastas.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 5</span><span class="tit"><strong>Subastas: aplicaciones</strong><br><span class="sub">Deuda pública, medicinas y aversión al riesgo</span></span><span class="enl"><a href="diapositivas/u3-c05-subastas-aplicaciones.html">Diapositivas</a> · <a href="diapositivas/pdf/u3-c05-subastas-aplicaciones.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 6</span><span class="tit"><strong>Diseño de mecanismos</strong><br><span class="sub">Reglas para que decir la verdad convenga</span></span><span class="enl"><a href="diapositivas/u3-c06-diseno-mecanismos.html">Diapositivas</a> · <a href="diapositivas/pdf/u3-c06-diseno-mecanismos.pdf">PDF</a></span></li>
+      </ul>
+    </section>
+    <section>
+      <h2>Unidad 4. Juegos dinámicos con información incompleta</h2>
+      <ul class="clases">
+      <li><span class="num">Clase 1</span><span class="tit"><strong>Equilibrio bayesiano perfecto</strong><br><span class="sub">Racionalidad secuencial cuando no sabemos con quién tratamos</span></span><span class="enl"><a href="diapositivas/u4-c01-ebp.html">Diapositivas</a> · <a href="diapositivas/pdf/u4-c01-ebp.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 2</span><span class="tit"><strong>Equilibrio bayesiano perfecto: ejemplos</strong><br><span class="sub">Aprender de lo que pasa</span></span><span class="enl"><a href="diapositivas/u4-c02-ebp-ejemplos.html">Diapositivas</a> · <a href="diapositivas/pdf/u4-c02-ebp-ejemplos.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 3</span><span class="tit"><strong>Juegos de señalización</strong><br><span class="sub">¿Vale la pena una maestría que no enseña nada?</span></span><span class="enl"><a href="diapositivas/u4-c03-senalizacion.html">Diapositivas</a> · <a href="diapositivas/pdf/u4-c03-senalizacion.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 4</span><span class="tit"><strong>Inversión y estructura de capital</strong><br><span class="sub">Financiarse también es comunicar</span></span><span class="enl"><a href="diapositivas/u4-c04-estructura-capital.html">Diapositivas</a> · <a href="diapositivas/pdf/u4-c04-estructura-capital.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 5</span><span class="tit"><strong>Juegos de parloteo</strong><br><span class="sub">¿Cuándo creerle a quien habla gratis?</span></span><span class="enl"><a href="diapositivas/u4-c05-parloteo.html">Diapositivas</a> · <a href="diapositivas/pdf/u4-c05-parloteo.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 6</span><span class="tit"><strong>Política monetaria: reputación y comunicación</strong><br><span class="sub">Lo que el banco central hace y lo que dice</span></span><span class="enl"><a href="diapositivas/u4-c06-politica-monetaria.html">Diapositivas</a> · <a href="diapositivas/pdf/u4-c06-politica-monetaria.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 7</span><span class="tit"><strong>Negociación con información asimétrica</strong><br><span class="sub">Competir contra uno mismo en el futuro</span></span><span class="enl"><a href="diapositivas/u4-c07-negociacion-asimetrica.html">Diapositivas</a> · <a href="diapositivas/pdf/u4-c07-negociacion-asimetrica.pdf">PDF</a></span></li>
+      <li><span class="num">Clase 8</span><span class="tit"><strong>Refinamientos y cierre del curso</strong><br><span class="sub">¿Qué creencias son razonables?</span></span><span class="enl"><a href="diapositivas/u4-c08-refinamientos-cierre.html">Diapositivas</a> · <a href="diapositivas/pdf/u4-c08-refinamientos-cierre.pdf">PDF</a></span></li>
+      </ul>
+    </section>
+    <section>
+      <h2>Tareas y evaluaciones</h2>
+      <ul class="evals">
+      <li><a href="evaluaciones/evaluacion_diagnostica.html">Evaluación diagnóstica</a> <span class="sub">(HTML, repaso de matemáticas y probabilidad; sin valor para la calificación)</span></li>
+      <li><a href="evaluaciones/tarea1.pdf">Tarea 1</a> <span class="sub">(PDF, Unidad 1)</span></li>
+      <li><a href="evaluaciones/tarea2.pdf">Tarea 2</a> <span class="sub">(PDF, Unidad 2)</span></li>
+      <li><a href="evaluaciones/tarea3.pdf">Tarea 3</a> <span class="sub">(PDF, Unidad 3)</span></li>
+      <li><a href="evaluaciones/tarea4.pdf">Tarea 4</a> <span class="sub">(PDF, Unidad 4)</span></li>
+      </ul>
+    </section>
+  </main>
+  <footer>
+    <p>En las diapositivas: <kbd>&rarr;</kbd>/<kbd>&larr;</kbd> para avanzar o regresar, <kbd>F</kbd> pantalla
+    completa, <kbd>O</kbd> vista general, <kbd>Esc</kbd> salir, <kbd>?</kbd> ayuda.</p>
+    <p>Emmanuel Alcalá · Materiales de clase</p>
+  </footer>
+</body>
+</html>

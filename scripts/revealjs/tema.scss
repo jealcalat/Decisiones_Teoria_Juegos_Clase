@@ -1,0 +1,235 @@
+/*-- scss:defaults --*/
+// Tema de las diapositivas en Reveal.js. Reproduce los colores, tipografía y
+// proporciones del tema beamer del curso (16:9, Fira Sans 11 pt). Con 1280 px
+// de ancho, 1 pt de beamer equivale a 2.82 px, así que 11 pt son unos 31 px;
+// el texto va algo más chico (28 px) porque HTML espacia más que beamer.
+
+$itesoazul: #00467F;
+$raspberry: #E30A5C;
+$verde: #1B7F4B;
+$gristexto: #666666;
+
+$font-family-sans-serif: "Fira Sans", "Helvetica Neue", Arial, sans-serif;
+$presentation-heading-font: $font-family-sans-serif;
+$presentation-font-size-root: 28px;
+$presentation-line-height: 1.25;
+$presentation-h1-font-size: 1.75em;
+$presentation-h2-font-size: 1.3em;
+$presentation-h3-font-size: 1em;
+$presentation-h4-font-size: 1em;
+$presentation-heading-color: $itesoazul;
+$presentation-heading-font-weight: 700;
+$presentation-heading-text-transform: none;
+$presentation-block-margin: 0.4em;
+$body-color: #1F1F1F;
+$link-color: $itesoazul;
+$presentation-title-slide-text-align: left;
+
+/*-- scss:rules --*/
+
+.reveal .slides {
+  text-align: left;
+}
+
+// Margen lateral dentro de cada diapositiva (no en las pilas verticales)
+.reveal .slides section.slide {
+  box-sizing: border-box;
+  padding: 0 60px;
+}
+
+// Título de cada diapositiva con la raya de acento frambuesa
+.reveal .slides section h2 {
+  margin-top: 0.35em;
+  margin-bottom: 0.35em;
+}
+.reveal .slides section h2::after {
+  content: "";
+  display: block;
+  width: 2.4em;
+  height: 3px;
+  margin-top: 0.18em;
+  background: $raspberry;
+}
+
+// Páginas de sección
+.reveal .slides section.title-slide h1,
+.reveal .slides section > h1 {
+  color: $itesoazul;
+}
+.reveal .slides section > h1::after {
+  content: "";
+  display: block;
+  width: 3.2em;
+  height: 4px;
+  margin-top: 0.3em;
+  background: $raspberry;
+}
+
+// Portada
+#title-slide .title {
+  color: $itesoazul;
+  font-size: 1.9em;
+  max-width: 72%;
+}
+#title-slide .subtitle {
+  color: #404040;
+  font-size: 1.05em;
+  max-width: 72%;
+}
+#title-slide .quarto-title-author-name,
+#title-slide .quarto-title-authors {
+  font-size: 0.85em;
+}
+#title-slide .institute,
+#title-slide .quarto-title-affiliation {
+  color: $gristexto;
+  font-size: 0.62em;
+}
+
+// Listas: triángulos frambuesa y números azules, como en beamer
+.reveal ul {
+  list-style: none;
+  margin-left: 1.3em;
+}
+.reveal ul > li {
+  position: relative;
+  margin: 0.18em 0;
+}
+.reveal ul > li::before {
+  content: "\25B6";
+  color: $raspberry;
+  font-size: 0.6em;
+  position: absolute;
+  left: -1.55em;
+  top: 0.42em;
+}
+.reveal ul ul > li::before {
+  content: "\2022";
+  color: $itesoazul;
+  font-size: 0.9em;
+  top: 0.05em;
+}
+.reveal ol {
+  margin-left: 1.4em;
+}
+.reveal ol > li {
+  margin: 0.18em 0;
+}
+.reveal ol > li::marker {
+  color: $itesoazul;
+  font-weight: 700;
+}
+.reveal li > p {
+  margin: 0.1em 0;
+}
+
+// Bloques de beamer: definición (azul), advertencia (frambuesa) y ejemplo (amarillo)
+.reveal div.def,
+.reveal div.alert,
+.reveal div.example {
+  border-radius: 6px;
+  margin: 0.45em 0;
+  padding: 0 0 0.3em 0;
+  color: inherit;
+  overflow: hidden;
+}
+.reveal div.def { background: #F2F6F9; }
+.reveal div.alert { background: #FEF5F8; }
+.reveal div.example { background: #FFF9E3; }
+.reveal div.def > .titulo-bloque,
+.reveal div.alert > .titulo-bloque,
+.reveal div.example > .titulo-bloque {
+  margin: 0 0 0.25em 0;
+  padding: 0.18em 0.6em;
+  font-size: 1em;
+  font-weight: 700;
+}
+.reveal div.def > .titulo-bloque { background: #DBE5ED; color: $itesoazul; }
+.reveal div.alert > .titulo-bloque { background: #FBDDE8; color: #B6084A; }
+.reveal div.example > .titulo-bloque { background: #FEEBA0; color: #262626; }
+.reveal div.def > :not(.titulo-bloque),
+.reveal div.alert > :not(.titulo-bloque),
+.reveal div.example > :not(.titulo-bloque) {
+  margin-left: 0.6em;
+  margin-right: 0.6em;
+}
+
+// Recuadro de resultados clave
+.reveal div.resultado {
+  border: 1.5px solid #6690B2;
+  background: #F1F5F8;
+  border-radius: 4px;
+  padding: 0.05em 0.5em;
+  margin: 0.4em 0;
+}
+
+// Notas y fuentes en gris
+.reveal div.nota {
+  font-size: 0.78em;
+  color: $gristexto;
+}
+.reveal div.nota p { margin: 0.25em 0; }
+.reveal div.fuente {
+  font-size: 0.5em;
+  color: $gristexto;
+  margin-top: 0.8em;
+}
+.reveal div.fuente p { margin: 0; }
+.reveal div.nota a,
+.reveal div.fuente a { color: $itesoazul; }
+
+// Figuras compiladas desde LaTeX (SVG)
+.reveal div.figura {
+  text-align: center;
+  margin: 0.3em 0;
+}
+.reveal div.figura img {
+  margin: 0 auto;
+  max-width: 100%;
+  max-height: none;
+}
+.reveal div.figura.r-stack img {
+  background: #FFFFFF;
+}
+
+// Texto centrado proveniente de LaTeX
+.reveal div.centrado { text-align: center; }
+.reveal div.grande { font-size: 1.2em; }
+.reveal div.chico { font-size: 0.85em; }
+.reveal div.cursiva { font-style: italic; }
+.reveal div.color-itesoazul { color: $itesoazul; }
+.reveal div.color-raspberry { color: $raspberry; }
+
+// Tablas en Markdown
+.reveal table {
+  font-size: 0.85em;
+  border-collapse: collapse;
+}
+.reveal table th {
+  background: #DBE5ED;
+  color: $itesoazul;
+}
+.reveal table th,
+.reveal table td {
+  padding: 0.15em 0.5em;
+}
+
+// Pie y número de diapositiva
+.reveal .footer {
+  font-size: 0.42em;
+  color: $gristexto;
+}
+.reveal .footer a { color: $itesoazul; }
+.reveal .slide-number {
+  font-size: 0.45em;
+  color: $gristexto;
+  background: transparent;
+}
+
+// Fórmulas (MathJax 3 en SVG)
+.reveal mjx-container[display="true"] {
+  margin: 0.35em 0;
+}
+.reveal strong {
+  font-weight: 700;
+}

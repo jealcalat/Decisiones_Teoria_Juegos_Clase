@@ -1,0 +1,30 @@
+/* Fira Sans (SIL Open Font License 1.1; ver LICENSE-OFL.txt en esta carpeta).
+   Es la misma familia que usan las diapositivas beamer y sus diagramas. */
+@font-face {
+  font-family: "Fira Sans";
+  src: url("FiraSans-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fira Sans";
+  src: url("FiraSans-Italic.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fira Sans";
+  src: url("FiraSans-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fira Sans";
+  src: url("FiraSans-BoldItalic.otf") format("opentype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}

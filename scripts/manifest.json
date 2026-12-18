@@ -1,0 +1,650 @@
+{
+  "version": 1,
+  "descripcion": "Lista blanca de los recursos públicos del curso. Cada entrada declara qué archivo del repositorio fuente se usa y a qué ruta de docs/ va. Nada que no esté aquí se publica.",
+  "sitio": {
+    "curso": "Decisiones y Teoría de Juegos",
+    "programa": "Ingeniería Financiera · ITESO, Universidad Jesuita de Guadalajara",
+    "descripcion": "Diapositivas de cada clase (para ver en el navegador o descargar en PDF) y enunciados de las tareas.",
+    "autor": "Emmanuel Alcalá",
+    "institucion": "Decisiones y Teoría de Juegos · Ingeniería Financiera · ITESO",
+    "pie": "Materiales de clase"
+  },
+  "unidades": [
+    {
+      "numero": 1,
+      "titulo": "Decisiones y juegos estáticos con información completa"
+    },
+    {
+      "numero": 2,
+      "titulo": "Juegos dinámicos con información completa"
+    },
+    {
+      "numero": 3,
+      "titulo": "Juegos estáticos con información incompleta"
+    },
+    {
+      "numero": 4,
+      "titulo": "Juegos dinámicos con información incompleta"
+    }
+  ],
+  "revealjs": {
+    "preambulo": "_diapositivas/preambulo.tex",
+    "libs": "libs",
+    "logo": "libs/img/logo_ITESO.png",
+    "lang": "es",
+    "insumos": [
+      "_diapositivas/preambulo.tex",
+      "_diapositivas/sgamex.sty",
+      "Unidad_1/figs/precios_hoteleros.pdf",
+      "Unidad_2/figs/ford_qlearning.pdf",
+      "Unidad_3/figs/subastas.pdf",
+      "Unidad_4/figs/crawford_sobel.pdf",
+      "Unidad_1/clases/tadelis.png",
+      "Unidad_1/clases/gibbons_book.png"
+    ]
+  },
+  "activos": [
+    {
+      "origen": "_diapositivas/logo_ITESO.png",
+      "destino": "libs/img/logo_ITESO.png"
+    }
+  ],
+  "activos_locales": [
+    {
+      "origen": "scripts/revealjs/mathjax/tex-svg-full.js",
+      "destino": "libs/mathjax/tex-svg-full.js"
+    },
+    {
+      "origen": "scripts/revealjs/mathjax/LICENSE",
+      "destino": "libs/mathjax/LICENSE"
+    },
+    {
+      "origen": "scripts/revealjs/mathjax-revealjs.js",
+      "destino": "libs/mathjax/mathjax-revealjs.js"
+    },
+    {
+      "origen": "scripts/revealjs/fira.css",
+      "destino": "libs/fuentes/fira.css"
+    },
+    {
+      "origen": "scripts/revealjs/fuentes/LICENSE-OFL.txt",
+      "destino": "libs/fuentes/LICENSE-OFL.txt"
+    },
+    {
+      "origen": "scripts/revealjs/fuentes/FiraSans-Regular.otf",
+      "destino": "libs/fuentes/FiraSans-Regular.otf"
+    },
+    {
+      "origen": "scripts/revealjs/fuentes/FiraSans-Italic.otf",
+      "destino": "libs/fuentes/FiraSans-Italic.otf"
+    },
+    {
+      "origen": "scripts/revealjs/fuentes/FiraSans-Bold.otf",
+      "destino": "libs/fuentes/FiraSans-Bold.otf"
+    },
+    {
+      "origen": "scripts/revealjs/fuentes/FiraSans-BoldItalic.otf",
+      "destino": "libs/fuentes/FiraSans-BoldItalic.otf"
+    }
+  ],
+  "entradas": [
+    {
+      "id": "u1-c01",
+      "tipo": "revealjs",
+      "unidad": 1,
+      "clase": 1,
+      "origen": "Unidad_1/clases/clase01_presentacion.qmd",
+      "destino": "diapositivas/u1-c01-presentacion.html",
+      "pdf": {
+        "origen": "Unidad_1/clases/clase01_presentacion.pdf",
+        "destino": "diapositivas/pdf/u1-c01-presentacion.pdf"
+      }
+    },
+    {
+      "id": "u1-c02",
+      "tipo": "revealjs",
+      "unidad": 1,
+      "clase": 2,
+      "origen": "Unidad_1/clases/clase02_eleccion_racional.qmd",
+      "destino": "diapositivas/u1-c02-eleccion-racional.html",
+      "pdf": {
+        "origen": "Unidad_1/clases/clase02_eleccion_racional.pdf",
+        "destino": "diapositivas/pdf/u1-c02-eleccion-racional.pdf"
+      }
+    },
+    {
+      "id": "u1-c03",
+      "tipo": "revealjs",
+      "unidad": 1,
+      "clase": 3,
+      "origen": "Unidad_1/clases/clase03_incertidumbre_riesgo.qmd",
+      "destino": "diapositivas/u1-c03-incertidumbre-riesgo.html",
+      "pdf": {
+        "origen": "Unidad_1/clases/clase03_incertidumbre_riesgo.pdf",
+        "destino": "diapositivas/pdf/u1-c03-incertidumbre-riesgo.pdf"
+      }
+    },
+    {
+      "id": "u1-c04",
+      "tipo": "revealjs",
+      "unidad": 1,
+      "clase": 4,
+      "origen": "Unidad_1/clases/clase04_precios_hotel.qmd",
+      "destino": "diapositivas/u1-c04-precios-hotel.html",
+      "pdf": {
+        "origen": "Unidad_1/clases/clase04_precios_hotel.pdf",
+        "destino": "diapositivas/pdf/u1-c04-precios-hotel.pdf"
+      }
+    },
+    {
+      "id": "u1-c05",
+      "tipo": "revealjs",
+      "unidad": 1,
+      "clase": 5,
+      "origen": "Unidad_1/clases/clase05_forma_normal_dominancia.qmd",
+      "destino": "diapositivas/u1-c05-forma-normal-dominancia.html",
+      "pdf": {
+        "origen": "Unidad_1/clases/clase05_forma_normal_dominancia.pdf",
+        "destino": "diapositivas/pdf/u1-c05-forma-normal-dominancia.pdf"
+      }
+    },
+    {
+      "id": "u1-c06",
+      "tipo": "revealjs",
+      "unidad": 1,
+      "clase": 6,
+      "origen": "Unidad_1/clases/clase06_eieed_mejor_respuesta.qmd",
+      "destino": "diapositivas/u1-c06-eieed-mejor-respuesta.html",
+      "pdf": {
+        "origen": "Unidad_1/clases/clase06_eieed_mejor_respuesta.pdf",
+        "destino": "diapositivas/pdf/u1-c06-eieed-mejor-respuesta.pdf"
+      }
+    },
+    {
+      "id": "u1-c07",
+      "tipo": "revealjs",
+      "unidad": 1,
+      "clase": 7,
+      "origen": "Unidad_1/clases/clase07_equilibrio_nash.qmd",
+      "destino": "diapositivas/u1-c07-equilibrio-nash.html",
+      "pdf": {
+        "origen": "Unidad_1/clases/clase07_equilibrio_nash.pdf",
+        "destino": "diapositivas/pdf/u1-c07-equilibrio-nash.pdf"
+      }
+    },
+    {
+      "id": "u1-c08",
+      "tipo": "revealjs",
+      "unidad": 1,
+      "clase": 8,
+      "origen": "Unidad_1/clases/clase08_cournot_bertrand.qmd",
+      "destino": "diapositivas/u1-c08-cournot-bertrand.html",
+      "pdf": {
+        "origen": "Unidad_1/clases/clase08_cournot_bertrand.pdf",
+        "destino": "diapositivas/pdf/u1-c08-cournot-bertrand.pdf"
+      }
+    },
+    {
+      "id": "u1-c09",
+      "tipo": "revealjs",
+      "unidad": 1,
+      "clase": 9,
+      "origen": "Unidad_1/clases/clase09_comunes_tullock.qmd",
+      "destino": "diapositivas/u1-c09-comunes-tullock.html",
+      "pdf": {
+        "origen": "Unidad_1/clases/clase09_comunes_tullock.pdf",
+        "destino": "diapositivas/pdf/u1-c09-comunes-tullock.pdf"
+      }
+    },
+    {
+      "id": "u1-c10",
+      "tipo": "revealjs",
+      "unidad": 1,
+      "clase": 10,
+      "origen": "Unidad_1/clases/clase10_estrategias_mixtas.qmd",
+      "destino": "diapositivas/u1-c10-estrategias-mixtas.html",
+      "pdf": {
+        "origen": "Unidad_1/clases/clase10_estrategias_mixtas.pdf",
+        "destino": "diapositivas/pdf/u1-c10-estrategias-mixtas.pdf"
+      }
+    },
+    {
+      "id": "u2-c01",
+      "tipo": "revealjs",
+      "unidad": 2,
+      "clase": 1,
+      "origen": "Unidad_2/clases/clase01_forma_extensiva.qmd",
+      "destino": "diapositivas/u2-c01-forma-extensiva.html",
+      "pdf": {
+        "origen": "Unidad_2/clases/clase01_forma_extensiva.pdf",
+        "destino": "diapositivas/pdf/u2-c01-forma-extensiva.pdf"
+      }
+    },
+    {
+      "id": "u2-c02",
+      "tipo": "revealjs",
+      "unidad": 2,
+      "clase": 2,
+      "origen": "Unidad_2/clases/clase02_induccion_enps.qmd",
+      "destino": "diapositivas/u2-c02-induccion-enps.html",
+      "pdf": {
+        "origen": "Unidad_2/clases/clase02_induccion_enps.pdf",
+        "destino": "diapositivas/pdf/u2-c02-induccion-enps.pdf"
+      }
+    },
+    {
+      "id": "u2-c03",
+      "tipo": "revealjs",
+      "unidad": 2,
+      "clase": 3,
+      "origen": "Unidad_2/clases/clase03_stackelberg_aplicaciones.qmd",
+      "destino": "diapositivas/u2-c03-stackelberg-aplicaciones.html",
+      "pdf": {
+        "origen": "Unidad_2/clases/clase03_stackelberg_aplicaciones.pdf",
+        "destino": "diapositivas/pdf/u2-c03-stackelberg-aplicaciones.pdf"
+      }
+    },
+    {
+      "id": "u2-c04",
+      "tipo": "revealjs",
+      "unidad": 2,
+      "clase": 4,
+      "origen": "Unidad_2/clases/clase04_panico_bancario.qmd",
+      "destino": "diapositivas/u2-c04-panico-bancario.html",
+      "pdf": {
+        "origen": "Unidad_2/clases/clase04_panico_bancario.pdf",
+        "destino": "diapositivas/pdf/u2-c04-panico-bancario.pdf"
+      }
+    },
+    {
+      "id": "u2-c05",
+      "tipo": "revealjs",
+      "unidad": 2,
+      "clase": 5,
+      "origen": "Unidad_2/clases/clase05_credibilidad.qmd",
+      "destino": "diapositivas/u2-c05-credibilidad.html",
+      "pdf": {
+        "origen": "Unidad_2/clases/clase05_credibilidad.pdf",
+        "destino": "diapositivas/pdf/u2-c05-credibilidad.pdf"
+      }
+    },
+    {
+      "id": "u2-c06",
+      "tipo": "revealjs",
+      "unidad": 2,
+      "clase": 6,
+      "origen": "Unidad_2/clases/clase06_juegos_repetidos.qmd",
+      "destino": "diapositivas/u2-c06-juegos-repetidos.html",
+      "pdf": {
+        "origen": "Unidad_2/clases/clase06_juegos_repetidos.pdf",
+        "destino": "diapositivas/pdf/u2-c06-juegos-repetidos.pdf"
+      }
+    },
+    {
+      "id": "u2-c07",
+      "tipo": "revealjs",
+      "unidad": 2,
+      "clase": 7,
+      "origen": "Unidad_2/clases/clase07_ford_aprendizaje.qmd",
+      "destino": "diapositivas/u2-c07-ford-aprendizaje.html",
+      "pdf": {
+        "origen": "Unidad_2/clases/clase07_ford_aprendizaje.pdf",
+        "destino": "diapositivas/pdf/u2-c07-ford-aprendizaje.pdf"
+      }
+    },
+    {
+      "id": "u2-c08",
+      "tipo": "revealjs",
+      "unidad": 2,
+      "clase": 8,
+      "origen": "Unidad_2/clases/clase08_colusion_tacita.qmd",
+      "destino": "diapositivas/u2-c08-colusion-tacita.html",
+      "pdf": {
+        "origen": "Unidad_2/clases/clase08_colusion_tacita.pdf",
+        "destino": "diapositivas/pdf/u2-c08-colusion-tacita.pdf"
+      }
+    },
+    {
+      "id": "u2-c09",
+      "tipo": "revealjs",
+      "unidad": 2,
+      "clase": 9,
+      "origen": "Unidad_2/clases/clase09_negociacion.qmd",
+      "destino": "diapositivas/u2-c09-negociacion.html",
+      "pdf": {
+        "origen": "Unidad_2/clases/clase09_negociacion.pdf",
+        "destino": "diapositivas/pdf/u2-c09-negociacion.pdf"
+      }
+    },
+    {
+      "id": "u3-c01",
+      "tipo": "revealjs",
+      "unidad": 3,
+      "clase": 1,
+      "origen": "Unidad_3/clases/clase01_juegos_bayesianos.qmd",
+      "destino": "diapositivas/u3-c01-juegos-bayesianos.html",
+      "pdf": {
+        "origen": "Unidad_3/clases/clase01_juegos_bayesianos.pdf",
+        "destino": "diapositivas/pdf/u3-c01-juegos-bayesianos.pdf"
+      }
+    },
+    {
+      "id": "u3-c02",
+      "tipo": "revealjs",
+      "unidad": 3,
+      "clase": 2,
+      "origen": "Unidad_3/clases/clase02_ejemplos_enb.qmd",
+      "destino": "diapositivas/u3-c02-ejemplos-enb.html",
+      "pdf": {
+        "origen": "Unidad_3/clases/clase02_ejemplos_enb.pdf",
+        "destino": "diapositivas/pdf/u3-c02-ejemplos-enb.pdf"
+      }
+    },
+    {
+      "id": "u3-c03",
+      "tipo": "revealjs",
+      "unidad": 3,
+      "clase": 3,
+      "origen": "Unidad_3/clases/clase03_purificacion_seleccion_adversa.qmd",
+      "destino": "diapositivas/u3-c03-purificacion-seleccion-adversa.html",
+      "pdf": {
+        "origen": "Unidad_3/clases/clase03_purificacion_seleccion_adversa.pdf",
+        "destino": "diapositivas/pdf/u3-c03-purificacion-seleccion-adversa.pdf"
+      }
+    },
+    {
+      "id": "u3-c04",
+      "tipo": "revealjs",
+      "unidad": 3,
+      "clase": 4,
+      "origen": "Unidad_3/clases/clase04_subastas.qmd",
+      "destino": "diapositivas/u3-c04-subastas.html",
+      "pdf": {
+        "origen": "Unidad_3/clases/clase04_subastas.pdf",
+        "destino": "diapositivas/pdf/u3-c04-subastas.pdf"
+      }
+    },
+    {
+      "id": "u3-c05",
+      "tipo": "revealjs",
+      "unidad": 3,
+      "clase": 5,
+      "origen": "Unidad_3/clases/clase05_subastas_aplicaciones.qmd",
+      "destino": "diapositivas/u3-c05-subastas-aplicaciones.html",
+      "pdf": {
+        "origen": "Unidad_3/clases/clase05_subastas_aplicaciones.pdf",
+        "destino": "diapositivas/pdf/u3-c05-subastas-aplicaciones.pdf"
+      }
+    },
+    {
+      "id": "u3-c06",
+      "tipo": "revealjs",
+      "unidad": 3,
+      "clase": 6,
+      "origen": "Unidad_3/clases/clase06_diseno_mecanismos.qmd",
+      "destino": "diapositivas/u3-c06-diseno-mecanismos.html",
+      "pdf": {
+        "origen": "Unidad_3/clases/clase06_diseno_mecanismos.pdf",
+        "destino": "diapositivas/pdf/u3-c06-diseno-mecanismos.pdf"
+      }
+    },
+    {
+      "id": "u4-c01",
+      "tipo": "revealjs",
+      "unidad": 4,
+      "clase": 1,
+      "origen": "Unidad_4/clases/clase01_ebp.qmd",
+      "destino": "diapositivas/u4-c01-ebp.html",
+      "pdf": {
+        "origen": "Unidad_4/clases/clase01_ebp.pdf",
+        "destino": "diapositivas/pdf/u4-c01-ebp.pdf"
+      }
+    },
+    {
+      "id": "u4-c02",
+      "tipo": "revealjs",
+      "unidad": 4,
+      "clase": 2,
+      "origen": "Unidad_4/clases/clase02_ebp_ejemplos.qmd",
+      "destino": "diapositivas/u4-c02-ebp-ejemplos.html",
+      "pdf": {
+        "origen": "Unidad_4/clases/clase02_ebp_ejemplos.pdf",
+        "destino": "diapositivas/pdf/u4-c02-ebp-ejemplos.pdf"
+      }
+    },
+    {
+      "id": "u4-c03",
+      "tipo": "revealjs",
+      "unidad": 4,
+      "clase": 3,
+      "origen": "Unidad_4/clases/clase03_senalizacion.qmd",
+      "destino": "diapositivas/u4-c03-senalizacion.html",
+      "pdf": {
+        "origen": "Unidad_4/clases/clase03_senalizacion.pdf",
+        "destino": "diapositivas/pdf/u4-c03-senalizacion.pdf"
+      }
+    },
+    {
+      "id": "u4-c04",
+      "tipo": "revealjs",
+      "unidad": 4,
+      "clase": 4,
+      "origen": "Unidad_4/clases/clase04_estructura_capital.qmd",
+      "destino": "diapositivas/u4-c04-estructura-capital.html",
+      "pdf": {
+        "origen": "Unidad_4/clases/clase04_estructura_capital.pdf",
+        "destino": "diapositivas/pdf/u4-c04-estructura-capital.pdf"
+      }
+    },
+    {
+      "id": "u4-c05",
+      "tipo": "revealjs",
+      "unidad": 4,
+      "clase": 5,
+      "origen": "Unidad_4/clases/clase05_parloteo.qmd",
+      "destino": "diapositivas/u4-c05-parloteo.html",
+      "pdf": {
+        "origen": "Unidad_4/clases/clase05_parloteo.pdf",
+        "destino": "diapositivas/pdf/u4-c05-parloteo.pdf"
+      }
+    },
+    {
+      "id": "u4-c06",
+      "tipo": "revealjs",
+      "unidad": 4,
+      "clase": 6,
+      "origen": "Unidad_4/clases/clase06_politica_monetaria.qmd",
+      "destino": "diapositivas/u4-c06-politica-monetaria.html",
+      "pdf": {
+        "origen": "Unidad_4/clases/clase06_politica_monetaria.pdf",
+        "destino": "diapositivas/pdf/u4-c06-politica-monetaria.pdf"
+      }
+    },
+    {
+      "id": "u4-c07",
+      "tipo": "revealjs",
+      "unidad": 4,
+      "clase": 7,
+      "origen": "Unidad_4/clases/clase07_negociacion_asimetrica.qmd",
+      "destino": "diapositivas/u4-c07-negociacion-asimetrica.html",
+      "pdf": {
+        "origen": "Unidad_4/clases/clase07_negociacion_asimetrica.pdf",
+        "destino": "diapositivas/pdf/u4-c07-negociacion-asimetrica.pdf"
+      }
+    },
+    {
+      "id": "u4-c08",
+      "tipo": "revealjs",
+      "unidad": 4,
+      "clase": 8,
+      "origen": "Unidad_4/clases/clase08_refinamientos_cierre.qmd",
+      "destino": "diapositivas/u4-c08-refinamientos-cierre.html",
+      "pdf": {
+        "origen": "Unidad_4/clases/clase08_refinamientos_cierre.pdf",
+        "destino": "diapositivas/pdf/u4-c08-refinamientos-cierre.pdf"
+      }
+    },
+    {
+      "id": "diagnostica",
+      "tipo": "markdown_html",
+      "titulo": "Evaluación diagnóstica",
+      "descripcion": "repaso de matemáticas y probabilidad; sin valor para la calificación",
+      "origen": "Unidad_1/clases/evaluacion_diagnostica.md",
+      "destino": "evaluaciones/evaluacion_diagnostica.html",
+      "saneamiento": {
+        "quitar_bloques": "^\\s+R\\.\\s",
+        "reemplazos": [
+          {
+            "buscar": "Las respuestas breves están debajo de cada pregunta; el Apéndice A",
+            "reemplazar": "El Apéndice A"
+          }
+        ],
+        "verificar_ausente": [
+          "(?m)^\\s*R\\.\\s",
+          "(?i)respuestas breves"
+        ]
+      }
+    },
+    {
+      "id": "tarea1",
+      "tipo": "copiar",
+      "titulo": "Tarea 1",
+      "descripcion": "Unidad 1",
+      "origen": "evaluaciones/tarea1.pdf",
+      "destino": "evaluaciones/tarea1.pdf"
+    },
+    {
+      "id": "tarea2",
+      "tipo": "copiar",
+      "titulo": "Tarea 2",
+      "descripcion": "Unidad 2",
+      "origen": "evaluaciones/tarea2.pdf",
+      "destino": "evaluaciones/tarea2.pdf"
+    },
+    {
+      "id": "tarea3",
+      "tipo": "copiar",
+      "titulo": "Tarea 3",
+      "descripcion": "Unidad 3",
+      "origen": "evaluaciones/tarea3.pdf",
+      "destino": "evaluaciones/tarea3.pdf"
+    },
+    {
+      "id": "tarea4",
+      "tipo": "copiar",
+      "titulo": "Tarea 4",
+      "descripcion": "Unidad 4",
+      "origen": "evaluaciones/tarea4.pdf",
+      "destino": "evaluaciones/tarea4.pdf"
+    },
+    {
+      "id": "parcial1",
+      "tipo": "copiar",
+      "titulo": "Examen parcial 1",
+      "descripcion": "unidades 1 y 2",
+      "origen": "evaluaciones/examen_parcial1.pdf",
+      "destino": "evaluaciones/examen_parcial1.pdf",
+      "publicar": false
+    },
+    {
+      "id": "parcial2",
+      "tipo": "copiar",
+      "titulo": "Examen parcial 2",
+      "descripcion": "unidades 3 y 4",
+      "origen": "evaluaciones/examen_parcial2.pdf",
+      "destino": "evaluaciones/examen_parcial2.pdf",
+      "publicar": false
+    }
+  ],
+  "patrones_prohibidos": [
+    {
+      "id": "ruta-absoluta-unix",
+      "descripcion": "rutas de una máquina local",
+      "regex": "(?<![\\w.:/-])/(?:Users|home|private/var|var/folders)/[A-Za-z0-9._-]+"
+    },
+    {
+      "id": "ruta-absoluta-windows",
+      "descripcion": "rutas de una máquina Windows",
+      "regex": "\\b[A-Za-z]:\\\\(?:Users|Documents and Settings)\\\\"
+    },
+    {
+      "id": "uri-de-archivo-local",
+      "regex": "file:///(?:Users|home|[A-Za-z]:)"
+    },
+    {
+      "id": "archivo-de-solucion",
+      "descripcion": "nombres de archivo de soluciones",
+      "regex": "(?i)[_-]soluci[oó]n(?:es)?\\.(?:pdf|tex|qmd|md|html|ipynb)"
+    },
+    {
+      "id": "entorno-de-solucion",
+      "regex": "\\\\begin\\{(?:solucion|solution|Answer|respuestas?)\\}",
+      "ambito": "texto"
+    },
+    {
+      "id": "latex-oculto",
+      "descripcion": "bloques comentados o condicionales de LaTeX",
+      "regex": "\\\\iffalse|\\\\begin\\{comment\\}",
+      "ambito": "texto",
+      "aplica_a": [
+        "*.html",
+        "*.md",
+        "*.txt"
+      ]
+    },
+    {
+      "id": "comentario-html-sensible",
+      "regex": "(?is)<!--(?:(?!-->).)*?(?:soluci|respuesta|clave|r[uú]brica|docente)(?:(?!-->).)*?-->",
+      "ambito": "texto",
+      "aplica_a": [
+        "*.html"
+      ]
+    },
+    {
+      "id": "clase-de-bloque-oculto",
+      "regex": "(?i)class=\"[^\"]*\\b(?:solucion|solution|respuesta|answer|oculto)\\b",
+      "ambito": "texto",
+      "aplica_a": [
+        "*.html"
+      ]
+    },
+    {
+      "id": "rubrica",
+      "regex": "(?i)r[uú]brica",
+      "ambito": "texto",
+      "aplica_a": [
+        "*.html",
+        "evaluaciones/*"
+      ],
+      "excluir": [
+        "libs/*"
+      ]
+    },
+    {
+      "id": "clave-de-respuestas",
+      "regex": "(?i)clave de (?:respuestas|soluciones)|hoja de respuestas|versi[oó]n (?:para el |del )?(?:docente|profesor)|solo para (?:el )?docente",
+      "ambito": "texto",
+      "excluir": [
+        "libs/*"
+      ]
+    },
+    {
+      "id": "solucion-en-evaluacion",
+      "descripcion": "una evaluación publicada no debe mencionar soluciones",
+      "regex": "(?i)\\bsoluci[oó]n(?:es)?\\b",
+      "ambito": "texto",
+      "aplica_a": [
+        "evaluaciones/*"
+      ]
+    },
+    {
+      "id": "respuesta-marcada",
+      "descripcion": "respuestas escritas debajo de las preguntas",
+      "regex": "(?m)(?:^|>)\\s*(?:R\\.|Respuesta:|Resp\\.)\\s",
+      "ambito": "texto",
+      "aplica_a": [
+        "evaluaciones/*"
+      ]
+    }
+  ]
+}
