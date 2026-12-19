@@ -153,6 +153,18 @@ $presentation-title-slide-text-align: left;
   margin-left: 0.6em;
   margin-right: 0.6em;
 }
+// Las viñetas se dibujan a la izquierda de la lista: dentro de un bloque (que recorta lo
+// que sobresale) la lista necesita su sangría más la del bloque, o las viñetas se cortan.
+.reveal div.def > ul:not(.titulo-bloque),
+.reveal div.alert > ul:not(.titulo-bloque),
+.reveal div.example > ul:not(.titulo-bloque) {
+  margin-left: 1.9em;
+}
+.reveal div.def > ol:not(.titulo-bloque),
+.reveal div.alert > ol:not(.titulo-bloque),
+.reveal div.example > ol:not(.titulo-bloque) {
+  margin-left: 2em;
+}
 
 // Recuadro de resultados clave
 .reveal div.resultado {
